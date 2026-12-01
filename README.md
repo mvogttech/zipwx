@@ -91,4 +91,10 @@ npm test
 npm pack --dry-run
 ```
 
+## Publishing a release
+
+In the npm package settings, add GitHub Actions as a trusted publisher for `mvogttech/zipwx`. Enter `publish.yml` as the workflow filename, leave the environment blank, and enable direct publishing. GitHub authenticates with a short-lived token. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+
+To release a stable version, push the package version bump and publish a GitHub Release for that commit. Use a tag matching the package version, such as `v1.0.2` for version `1.0.2`. The workflow checks the tag, runs the tests, and publishes to npm with provenance. Drafts and prereleases skip publication.
+
 Based on [go-weather-cli](https://github.com/mvogttech/go-weather-cli).
