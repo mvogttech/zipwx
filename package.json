@@ -1,6 +1,6 @@
 {
   "name": "zipwx",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "US weather forecasts and alerts by ZIP code from the National Weather Service. A zero-dependency Node.js CLI with JSON output and heating degree days.",
   "keywords": [
     "weather", "weather-cli", "weather-forecast", "zip-code", "noaa",
