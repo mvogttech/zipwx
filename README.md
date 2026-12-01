@@ -12,7 +12,7 @@ Run zipwx with a five-digit US ZIP code:
 npx zipwx 02108
 ```
 
-If npm shows the staging placeholder `0.0.0-stage`, run the CLI directly from GitHub with `npx github:mvogttech/zipwx 02108`. [View zipwx on npm](https://www.npmjs.com/package/zipwx)
+For unattended scripts, add `--yes` to skip the npm install prompt. [View zipwx on npm](https://www.npmjs.com/package/zipwx)
 
 The default report shows temperature, wind, precipitation chance, and a short forecast for each day and night. Times are local to the ZIP code. The header includes the forecast update time and, when available for the requested date, sunrise and sunset. A dash (—) means a value is unavailable.
 
@@ -60,6 +60,18 @@ To make a ZIP code your default, set `ZIPWX_ZIP` in your shell. Then you can run
 **Year-over-year comparisons.** zipwx pairs forecast dates with the same month and day last year. It considers up to eight nearby stations within 80 km, selects the one with the most matching records, and breaks ties by distance. The report names the station. Both totals use only dates with complete hourly forecasts and usable historical highs and lows. February 29 is unpaired. Change is forecast minus observed. Percentage change is unavailable when last year’s total is zero. The forecast uses ZIP-local calendar days, while historical extrema follow the station’s observation day. [NOAA Daily Summaries](https://www.ncei.noaa.gov/access/search/datasets/daily-summaries/)
 
 ## Scripting and data sources
+
+To read the first forecast hour’s temperature in a script, request JSON and select `periods[0].temperature`:
+
+```sh
+npx --yes zipwx 02108 --hours 1 --json | node -p "JSON.stringify(JSON.parse(require('node:fs').readFileSync(0, 'utf8')).periods[0].temperature)"
+```
+
+Example output from Boston:
+
+```json
+{"value":41,"unit":"F"}
+```
 
 JSON reports include `mode`, `location`, and fields for the selected view. Missing readings are `null`, timestamps include their UTC offset or `Z`, and numeric readings identify their units. For example, `precipitationPercent: 0` means a reported zero. In a precipitation search, `missingHours` counts absent hours and `unavailablePeriods` also includes hours with an unknown probability.
 

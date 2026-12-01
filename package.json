@@ -1,7 +1,11 @@
 {
   "name": "zipwx",
   "version": "1.0.0",
-  "description": "National Weather Service forecasts in your terminal by US ZIP code.",
+  "description": "US weather forecasts and alerts by ZIP code from the National Weather Service. A zero-dependency Node.js CLI with JSON output and heating degree days.",
+  "keywords": [
+    "weather", "weather-cli", "weather-forecast", "zip-code", "noaa",
+    "national-weather-service", "weather-alerts", "heating-degree-days"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mvogttech/zipwx.git"
