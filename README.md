@@ -2,84 +2,77 @@
 
 ![zipwx](./assets/zipwx.jpg)
 
-Get a US weather forecast in your terminal with Node.js 22 or newer. No API key, dependencies, or build step.
+Get the National Weather Service forecast for a US ZIP code in your terminal. Requires Node.js 22 or newer. No API key or dependencies.
+
+## Quick start
+
+Install from GitHub, then enter a five-digit ZIP code:
 
 ```sh
-npx zipwx 02108
+npm install --global github:mvogttech/zipwx
+zipwx 02108
 ```
 
-Pass one five-digit US ZIP code, or set `ZIPWX_ZIP` as your default. An explicit ZIP takes precedence. The report shows sunrise, sunset, and the forecast’s last update in the ZIP code’s local time. Each day and night period includes temperature, wind, precipitation chance, and a short outlook. A dash (—) means a value is unavailable.
+For a one-time run from GitHub, use `npx github:mvogttech/zipwx 02108`. Once the npm package is published, the shorter command will be `npx zipwx 02108`.
 
-```sh
-npx zipwx 02108 --detail
-npx zipwx 02108 --hourly
-npx zipwx 02108 --hourly --detail
-npx zipwx 02108 --hours 6
-npx zipwx 02108 --hours 6 --json
-npx zipwx 02108 --now
-npx zipwx 02108 --alerts
-npx zipwx 02108 --daily --metric
-npx zipwx 02108 --now --oneline
-npx zipwx 02108 --day tomorrow --detail
-npx zipwx 02108 --next-precip 40
-npx zipwx 02108 --alerts --detail
-npx zipwx 02108 --refresh --now
-npx zipwx 02108 --hdd
-npx zipwx 02108 --hdd --metric --json
-npx zipwx 02108 --hdd --yoy
-npx zipwx 02108 --daily --yoy --metric --json
-```
+The default report shows temperature, wind, precipitation chance, and a short forecast for each day and night. Times are local to the ZIP code. The header includes the forecast update time and, when available for the requested date, sunrise and sunset. A dash (—) means a value is unavailable.
 
-`--detail` prints the full forecast text for each period, using the short outlook when the longer text is unavailable. `--hourly` shows all available forecast hours in local time and adds humidity and dew point. Dew point uses the forecast temperature unit. On narrow terminals each period gets its own labeled block.
+## Choose a forecast
 
-ZIP coordinates come from [Zippopotam.us](https://www.zippopotam.us/). The forecast covers the [National Weather Service](https://www.weather.gov/documentation/services-web-api) grid cell containing those coordinates. Coverage varies by location. Each network request has a ten-second timeout.
+Replace `02108` with your ZIP code.
 
-`--hours N` selects up to N hourly periods starting with the current hour, or the first available future hour. Hourly output skips periods that have already ended, including when reading a cached forecast. It works with `--detail` and `--oneline`.
+| What do you want to know? | Command | What you get |
+| --- | --- | --- |
+| What’s it like outside now? | `zipwx 02108 --now` | A nearby station’s observation, station name, and reading time. |
+| What’s the outlook for the week? | `zipwx 02108 --daily` | One row per date with the daytime high, overnight low, and peak precipitation chance. |
+| What’s the forecast for tomorrow? | `zipwx 02108 --day tomorrow --detail` | Full day and night outlooks. You can also use `today` or a date in `YYYY-MM-DD` format. |
+| What will the next six hours look like? | `zipwx 02108 --hours 6` | Hourly temperature, wind, precipitation chance, humidity, and dew point. Use `--hourly` for all remaining hours. |
+| When is rain or snow likely? | `zipwx 02108 --next-precip 40` | The first stretch of hours with at least a 40% precipitation chance, its local start and end, and the forecast wording. |
+| Are there weather alerts? | `zipwx 02108 --alerts` | Active headlines and local expiration times. Add `--detail` for the affected area and official instructions. |
+| How much heating demand is forecast? | `zipwx 02108 --hdd` | Daily heating degree days (HDD) and a total across complete days. |
+| How does this compare with last year? | `zipwx 02108 --hdd --yoy` | Forecast HDD beside last year’s observed HDD. Use `--daily --yoy` to compare highs and lows. |
 
-`--day` accepts `today`, `tomorrow`, or a calendar date such as `2026-12-02`. It selects day and night periods starting on that date in the ZIP’s time zone. Use `--detail` for full outlooks or `--json` for the selected date and periods.
+## Customize the output
 
-`--next-precip PCT` searches current and upcoming hourly forecasts for the first uninterrupted stretch at or above the given whole percentage (0–100). It shows the local start and end, peak chance, and NWS wording. Unknown probabilities and gaps break a stretch. If no hour qualifies, the report shows the end of the forecast horizon. In JSON, `unavailablePeriods` counts both absent hours and reported periods with unknown probabilities. `missingHours` counts just the absent hours. The report also includes `threshold`, `checkedThrough`, and a nullable `window`.
+| Option | Example | Effect |
+| --- | --- | --- |
+| `--detail` | `zipwx 02108 --detail` | Show the full forecast or alert text when available. |
+| `--metric` | `zipwx 02108 --daily --metric` | Use Celsius and km/h. |
+| `--oneline` | `zipwx 02108 --now --oneline` | Print a compact line for a shell prompt or status bar. |
+| `--json` | `zipwx 02108 --hours 6 --json` | Return structured data for scripts. Works in every mode. |
+| `--refresh` | `zipwx 02108 --now --refresh` | Bypass the local cache for this run. |
+| `--help` | `zipwx --help` | List commands and options. |
 
-`--alerts --detail` adds the affected area, local timing, description, and official instructions when NWS supplies them. `--refresh` bypasses local cache reads for one invocation in any mode and stores fresh responses under the usual cache rules.
+To make a ZIP code your default, set `ZIPWX_ZIP` in your shell. Then you can run commands like `zipwx --now`. An explicit ZIP always wins.
 
-`--daily` groups periods by their start date in the ZIP’s time zone. Each row shows the daytime high, overnight low, highest precipitation chance among those periods, and their outlooks. A partial day can have a missing high or low. Daily JSON contains a `days` array.
+| Shell | Set the default for this session |
+| --- | --- |
+| Bash or Zsh | `export ZIPWX_ZIP=02108` |
+| PowerShell | `$env:ZIPWX_ZIP = '02108'` |
 
-`--hdd` estimates heating degree days from hourly forecast temperatures. For each complete ZIP-local date, it takes the highest and lowest hourly temperatures and computes `max(0, 65 − (high + low) / 2)` in Fahrenheit. For example, a high of 50°F and low of 30°F give 25 °F·days. Metric output uses the equivalent base of 18.33°C and reports 13.9 °C·days for that same forecast.
+## How to read the numbers
 
-The HDD table shows valid hours against expected hours, including 23- and 25-hour daylight-saving days. Partial dates display a dash and contribute nothing to the total. JSON includes the base temperature, units, daily values and coverage, complete-day count, and total. When there are no complete dates, the total is `null`. A complete warm day contributes a numeric zero. Use `--oneline` for the total and its day count.
+**Precipitation.** In the daily view, *peak precip* is the highest chance among the day and night periods starting on that date. For `--next-precip`, choose a whole percentage from 0 to 100. Missing hours or unknown probabilities break a stretch. If none qualifies, zipwx shows how far ahead it checked.
 
-`--metric` requests metric forecast text and displays temperatures and dew points in °C and winds in km/h. Metric JSON uses `windMinKmh` and `windMaxKmh` for forecast wind ranges and `windKmh` for observations.
+**Current conditions.** zipwx checks up to three stations, nearest first, for a usable reading from the past two hours. If all usable readings are older, it shows the newest and labels it stale. An empty alerts report means the lookup succeeded and returned no active alerts.
 
-`--oneline` displays the first forecast period or day, the latest observation with its station and time, or active alert headlines. Use it for shell prompts and status bars. For example, set a default ZIP and display today's forecast:
+**Heating degree days.** For each complete local date, zipwx averages the highest and lowest hourly temperatures and subtracts that mean from 65°F, with a minimum of zero. A high of 50°F and a low of 30°F give a mean of 40°F and **25 °F·days**. The metric equivalent is **13.9 °C·days**, using a base of about 18.33°C. Coverage accounts for 23- and 25-hour daylight-saving days. Partial days are marked and excluded from the total.
 
-```sh
-export ZIPWX_ZIP=02108
-npx zipwx --oneline
-```
+**Year-over-year comparisons.** zipwx pairs forecast dates with the same month and day last year. It considers up to eight nearby stations within 80 km, selects the one with the most matching records, and breaks ties by distance. The report names the station. Both totals use only dates with complete hourly forecasts and usable historical highs and lows. February 29 is unpaired. Change is forecast minus observed. Percentage change is unavailable when last year’s total is zero. The forecast uses ZIP-local calendar days, while historical extrema follow the station’s observation day. [NOAA Daily Summaries](https://www.ncei.noaa.gov/access/search/datasets/daily-summaries/)
 
-In PowerShell, set the default with `$env:ZIPWX_ZIP = '02108'`.
+## Scripting and data sources
 
-`--now` checks up to three nearby stations in distance order for a usable observation from the past two hours. If all usable observations are older, it shows the newest available reading with a stale label. JSON includes the boolean `observation.stale`.
+JSON reports include `mode`, `location`, and fields for the selected view. Missing readings are `null`, timestamps include their UTC offset or `Z`, and numeric readings identify their units. For example, `precipitationPercent: 0` means a reported zero. In a precipitation search, `missingHours` counts absent hours and `unavailablePeriods` also includes hours with an unknown probability.
 
-Solar times appear only when their ZIP-local date matches the requested day (today by default). Missing or mismatched solar times are `null` in JSON.
+Reports go to standard output and errors go to standard error. Exit codes are `0` for success, `1` for a lookup or service error, and `2` for invalid arguments.
 
-`--alerts` lists active NWS alerts covering the ZIP coordinates and their local expiration times. An empty list means the lookup succeeded and returned no alerts.
+zipwx resolves ZIP coordinates and fetches the forecast for the NWS grid cell at that point. Coverage varies by location. Each request has a ten-second timeout. [ZIP lookup](https://www.zippopotam.us/) · [National Weather Service API](https://www.weather.gov/documentation/services-web-api)
 
-`--json` works in every mode. Each report contains `mode` and `location`, plus `periods`, `days`, `observation`, or `alerts` for the selected mode. Forecast periods include both summary and detailed text when available. Temperature readings carry a numeric `value` and `unit`. Other numeric fields include units in their names, such as `precipitationPercent` and `windMinMph`. Missing readings are `null`; timestamps retain their UTC offset or `Z`. Errors still go to standard error.
-
-Repeat lookups use a private disk cache under `%LOCALAPPDATA%/zipwx` on Windows or `$XDG_CACHE_HOME/zipwx` (default `~/.cache/zipwx`) elsewhere. Entries follow HTTP freshness headers with a one-day cap. ZIP lookups, NOAA historical station searches, and historical daily observations can be reused for 24 hours when the provider supplies no explicit lifetime. Day/night forecasts also expire when their first period ends. Hourly forecasts use the provider’s freshness lifetime and retain earlier readings for HDD calculations. Cache misses and expired entries trigger a fresh request, and an unwritable cache directory still allows network lookups.
-
-Forecasts go to standard output. Errors go to standard error. Exit codes are `0` for success, `1` for lookup or service errors, and `2` for invalid arguments.
-
-## Year-over-year comparisons
-
-`--hdd --yoy` compares forecast heating degree days with observed HDD on the same month and day last year. `--daily --yoy` shows forecast highs and lows, observed highs and lows, and their differences. Both use ZIP-local hourly forecast extrema and station-reported historical daily extrema. A station’s observation day can differ from local midnight. Historical data comes from [NOAA Daily Summaries](https://www.ncei.noaa.gov/access/search/datasets/daily-summaries/).
-
-zipwx considers up to eight nearby station candidates within 80 km and uses one station for the whole comparison. It prefers the most complete matching record, breaking ties by distance. The output identifies the station and distance. A date contributes to both totals only when the forecast is complete and the station reports a usable high and low. February 29 has no prior-year match. Change is forecast minus observed. A zero historical total leaves the percentage change undefined.
-
-Use `--json` for station metadata, paired dates, daily observations and changes, the number of matched days, and matched-period totals. Missing comparisons are `null`. `--metric` converts temperatures and HDD on both sides to Celsius units.
+Repeat lookups use a disk cache under `%LOCALAPPDATA%/zipwx` on Windows or `$XDG_CACHE_HOME/zipwx` (default `~/.cache/zipwx`) elsewhere. Cache entries follow provider freshness headers, capped at one day. ZIP lookups and NOAA historical requests can be reused for 24 hours when the provider supplies no lifetime. Day/night forecasts also expire when their first period ends. Hourly views select the current period on each read.
 
 ## Local development
+
+From a checkout, run the CLI directly, run the offline tests, or inspect the contents of the npm package:
 
 ```sh
 node bin/zipwx.js 02108
@@ -87,4 +80,4 @@ npm test
 npm pack --dry-run
 ```
 
-The tests run offline using Node’s built-in test runner. Based on [go-weather-cli](https://github.com/mvogttech/go-weather-cli).
+Based on [go-weather-cli](https://github.com/mvogttech/go-weather-cli).
