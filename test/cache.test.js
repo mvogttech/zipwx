@@ -114,3 +114,18 @@ test('no-store, no-cache, expired data and errors never become fresh cache hits'
     assert.equal(calls, 2);
   }
 });
+
+test('JSON-only refresh preserves cached data when the upstream body is malformed', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'zipwx-json-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const url = 'https://api.zippopotam.us/us/02108';
+  let calls = 0;
+  const fetcher = async () => new Response(++calls === 1 ? 'false' : '{');
+  const read = refresh => cachedFetch({ directory, fetcher, refresh, jsonOnly: true })(url);
+  assert.equal(await (await read(false)).json(), false);
+  await assert.rejects(read(true), SyntaxError);
+  assert.equal(await (await read(false)).json(), false);
+  const response = await cachedFetch({ directory, fetcher })(url);
+  assert.equal(await response.text(), 'false');
+  assert.equal(calls, 2);
+});

@@ -70,7 +70,7 @@ if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
   try {
     command = parseCommand();
     const { zip, options } = command;
-    const report = await getForecast(zip, cachedFetch({ refresh: options.refresh }), options);
+    const report = await getForecast(zip, cachedFetch({ jsonOnly: true, refresh: options.refresh }), options);
     console.log(options.json ? JSON.stringify(report, null, 2) : formatForecast(report, process.stdout.columns, options.detail, options.oneline));
   } catch (error) {
     console.error(`zipwx: ${error.message}`);

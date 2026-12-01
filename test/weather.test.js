@@ -229,7 +229,7 @@ test('hourly views advance across the hour boundary using one cached forecast; H
     if (url === hourlyUrl) hourlyRequests++;
     return Response.json(bodies.get(url), { headers: { 'cache-control': 'max-age=7200' } });
   };
-  const get = options => getForecast('02108', cachedFetch({ fetcher, directory, clock }), options, clock);
+  const get = options => getForecast('02108', cachedFetch({ fetcher, directory, clock, jsonOnly: true }), options, clock);
   assert.equal((await get({ hours: 1 })).periods[0].startTime, periods[0].startTime);
   now++;
   const limited = await get({ hours: 1 });
