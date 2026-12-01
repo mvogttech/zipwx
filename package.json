@@ -2,6 +2,10 @@
   "name": "zipwx",
   "version": "1.0.0",
   "description": "National Weather Service forecasts in your terminal by US ZIP code.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mvogttech/zipwx.git"
+  },
   "type": "module",
   "bin": { "zipwx": "bin/zipwx.js" },
   "files": ["bin", "lib", "assets/zipwx.jpg"],
