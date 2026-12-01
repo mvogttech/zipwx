@@ -1,0 +1,11 @@
+{
+  "name": "zipwx",
+  "version": "1.0.0",
+  "description": "National Weather Service forecasts in your terminal by US ZIP code.",
+  "type": "module",
+  "bin": { "zipwx": "bin/zipwx.js" },
+  "files": ["bin", "lib", "assets/zipwx.jpg"],
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}
