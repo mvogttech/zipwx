@@ -6,20 +6,19 @@ Get the National Weather Service forecast for a US ZIP code in your terminal. Re
 
 ## Quick start
 
-Install from GitHub, then enter a five-digit ZIP code:
+Run zipwx with a five-digit US ZIP code:
 
 ```sh
-npm install --global github:mvogttech/zipwx
-zipwx 02108
+npx zipwx 02108
 ```
 
-For a one-time run from GitHub, use `npx github:mvogttech/zipwx 02108`. Once the npm package is published, the shorter command will be `npx zipwx 02108`.
+If npm shows the staging placeholder `0.0.0-stage`, run the CLI directly from GitHub with `npx github:mvogttech/zipwx 02108`. [View zipwx on npm](https://www.npmjs.com/package/zipwx)
 
 The default report shows temperature, wind, precipitation chance, and a short forecast for each day and night. Times are local to the ZIP code. The header includes the forecast update time and, when available for the requested date, sunrise and sunset. A dash (—) means a value is unavailable.
 
 ## Choose a forecast
 
-Replace `02108` with your ZIP code.
+Replace `02108` with your ZIP code. Prefix any command below with `npx`, or install the CLI once with `npm install --global zipwx` to use the commands as shown.
 
 | What do you want to know? | Command | What you get |
 | --- | --- | --- |
